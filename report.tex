@@ -1,0 +1,1573 @@
+\documentclass[11pt,a4paper]{article}
+
+% Page layout
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% Typography
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% Math and symbols
+\usepackage{amsmath,amssymb,amsfonts}
+
+% Graphics and colors
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{subcaption}
+\usepackage{float}
+
+% Code listings
+\usepackage{listings}
+
+% Links
+\usepackage[colorlinks=true,linkcolor=midnightblue,urlcolor=midnightblue,citecolor=teal]{hyperref}
+
+% Headers and footers
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{gray} JournalOS Technical Report}
+\fancyhead[R]{\small\thepage}
+\fancyfoot[C]{\small\sffamily Operating Systems Project}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Section formatting
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\sffamily\color{midnightblue}}{\thesection}{1em}{}[\color{midnightblue}\titlerule]
+\titleformat{\subsection}{\large\bfseries\sffamily\color{slate}}{\thesubsection}{1em}{}
+
+% Table of contents styling
+\usepackage{tocloft}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+
+% Tables
+\usepackage{booktabs}
+\usepackage{array}
+
+% Boxes for callouts
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% --- CUSTOM COLORS ---
+\definecolor{midnightblue}{HTML}{0A2342} % Deep Navy
+\definecolor{accentblue}{HTML}{2CA58D}   % Teal Accent
+\definecolor{slate}{HTML}{4A5568}        % Dark Gray
+\definecolor{lightgray}{HTML}{E2E8F0}    % Very Light Gray
+\definecolor{softwhite}{HTML}{F8F9FA}    % Soft White for text
+
+% Code listing style
+\definecolor{codebg}{HTML}{1E1E1E}
+\definecolor{codegreen}{HTML}{6A9955}
+\definecolor{codeblue}{HTML}{569CD6}
+\definecolor{codepurple}{HTML}{C586C0}
+\definecolor{codetext}{HTML}{D4D4D4}
+\definecolor{codegray}{HTML}{808080}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{codebg},
+    commentstyle=\color{codegreen}\itshape,
+    keywordstyle=\color{codeblue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize\color{codetext},
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=8pt,
+    tabsize=4,
+    frame=single,
+    framerule=0pt,
+    xleftmargin=15pt,
+    framexleftmargin=15pt
+}
+\lstset{style=mystyle}
+
+\begin{document}
+
+% --- ELEGANT TITLE PAGE ---
+\begin{titlepage}
+    \thispagestyle{empty}
+    
+    % Background Sidebar using TikZ
+    \begin{tikzpicture}[remember picture, overlay]
+        % 1. Left Sidebar Color Strip
+        \fill[midnightblue] (current page.north west) rectangle ($(current page.south west) + (6cm, 0)$);
+        
+        % 2. Logo Placement (Top Left)
+        % Note: If you don't have logo.png, comment out the line inside the node
+        \node[anchor=north west, inner sep=0pt] at ($(current page.north west) + (1cm, -1cm)$) {
+             % \includegraphics[width=3.5cm]{logo.png} 
+        };
+        
+        % 3. Course Info (Moved UP to sit below the logo area)
+        % This clears space at the bottom for the team names
+        \node[anchor=north west, text width=4.5cm, align=left, font=\sffamily\color{softwhite}] at ($(current page.north west) + (1cm, -5cm)$) {
+            \textbf{Course}\\[0.1cm]
+            {\small CS3000 Operating Systems}\\[0.5cm]
+
+            {\small Project Report}
+        };
+        
+        % 4. Team Members (Bottom Left)
+        % Using light gray for the ID numbers creates a clean visual hierarchy
+        \node[anchor=south west, text width=4.5cm, align=left, font=\sffamily\color{white}] at ($(current page.south west) + (1cm, 1.5cm)$) {
+            {\large\textbf{Team Members}}\\[0.3cm]
+    
+            \textbf{Sudarshan Sudhakar}\\
+            {\color{lightgray}\footnotesize CS23B2007}\\[0.2cm]
+            
+            \textbf{Ashrith}\\
+            {\color{lightgray}\footnotesize CS23B2006}\\[0.2cm]
+            
+            \textbf{Y. Yaswitha Nandu}\\
+            {\color{lightgray}\footnotesize CS23I1037}\\[0.2cm]
+            
+            \textbf{Deetya Ashish Mehta}\\
+            {\color{lightgray}\footnotesize CS23I1032}\\[0.2cm]
+            
+        };
+    \end{tikzpicture}
+
+    % Main Content Area (Offset to right)
+    \vspace*{4cm} 
+    \hspace*{5.5cm} 
+    \begin{minipage}{0.7\textwidth}
+        
+        % Title Section
+        {\Huge\bfseries\sffamily\color{midnightblue} JournalOS}\\[0.5cm]
+        {\Large\sffamily\color{slate} A Minimal Operating System for\\ Distraction-Free Journaling}
+        
+        \vspace{1cm}
+        {\color{accentblue}\rule{\linewidth}{2pt}} % Accent Line
+        \vspace{1cm}
+        
+        % Introduction / Abstract
+        {\large\sffamily\bfseries\color{midnightblue} Project Overview}\\[0.3cm]
+        This technical report details the architectural implementation of JournalOS. The system focuses on low-latency input handling and a bespoke file system designed for sequential text storage, stripping away non-essential overhead to create a focused writing environment.
+
+        \vspace{1.5cm}
+
+        % Key Features List
+        {\large\sffamily\bfseries\color{midnightblue} Core Implementation Features}
+        
+        \vspace{0.3cm}
+        \begin{description}
+            \setlength\itemsep{0.5em}
+            \item[\textcolor{accentblue}{\textbf{Hardware Abstraction}}] \hfill \\
+            Direct Port I/O, VGA Buffer manipulation, ATA PIO Mode Disk Driver, and Real-Time Clock integration.
+            
+            \item[\textcolor{accentblue}{\textbf{Memory \& Process Mgmt}}] \hfill \\
+            GDT setup, Flat Memory Model, Round-Robin Scheduling (Preemptive), and full PCB lifecycle management.
+            
+            \item[\textcolor{accentblue}{\textbf{System Architecture}}] \hfill \\
+            Interrupt Descriptor Table (IDT), Programmable Interrupt Controller (PIC), and a custom JOSFS file system.
+            
+            \item[\textcolor{accentblue}{\textbf{Security}}] \hfill \\
+            Strict input validation and memory bounds checking.
+        \end{description}
+
+    \end{minipage}
+\end{titlepage}
+
+% Table of Contents
+\tableofcontents
+
+\vfill
+
+
+
+\vfill
+
+\newpage
+
+\begin{titlepage}
+    \centering
+    \vspace*{\fill} % Push downward
+    
+    {\bfseries\Large\sf Abstract\par}
+    \vspace{1em}
+    
+    {\itshape
+    JournalOS is a minimal, custom-built operating system designed for distraction-free journaling. 
+    This report documents the implementation of fundamental operating system concepts including 
+    hardware abstraction, memory management, interrupt handling, process management with PCBs, 
+    preemptive round-robin scheduling, inter-process communication, file systems, and security mechanisms. 
+    The system boots on x86 hardware via QEMU emulation and demonstrates core OS principles through C and assembly code.
+    \par}
+    
+    \vspace*{\fill} % Push upward
+\end{titlepage}
+
+
+\vspace{1cm}
+
+\newpage
+
+\section*{Project Implementation Overview}
+\addcontentsline{toc}{section}{Project Implementation Overview}
+
+This section provides a comprehensive overview of all components implemented in JournalOS, organized by operating system concept:
+
+\subsection*{1. Hardware Abstraction Layer}
+\begin{itemize}
+    \item \textbf{Port I/O Operations}: Direct x86 port communication using inline assembly (\texttt{outb}, \texttt{inb}, \texttt{inw}) for hardware control
+    \item \textbf{VGA Text Mode Driver}: Memory-mapped I/O at 0xB8000 for 80×25 character display with color attributes
+    \item \textbf{ATA Disk Driver}: PIO mode implementation for sector-level disk access (read/write operations with LBA addressing)
+    \item \textbf{Real-Time Clock}: CMOS register access for automatic timestamp generation with BCD-to-binary conversion
+    \item \textbf{Keyboard Driver}: PS/2 keyboard controller integration with scancode-to-ASCII conversion
+\end{itemize}
+
+\subsection*{2. Memory Management}
+\begin{itemize}
+    \item \textbf{Flat Memory Model}: 4GB addressable space with simple segmentation
+    \item \textbf{Global Descriptor Table (GDT)}: Three-segment model (NULL, Code, Data) with Ring 0 protection
+    \item \textbf{Stack Management}: 64KB kernel stack with 16-byte alignment for SSE compatibility
+    \item \textbf{Memory Operations}: Optimized \texttt{kmemset} and \texttt{kmemcpy} using x86 string instructions (\texttt{rep stosb}, \texttt{rep movsb})
+    \item \textbf{Memory Map}: Dedicated regions for kernel code, stack, editor buffer, reader buffer, and VGA memory
+\end{itemize}
+
+\subsection*{3. Interrupt Handling}
+\begin{itemize}
+    \item \textbf{Interrupt Descriptor Table (IDT)}: 256-entry table mapping interrupts to handlers (exceptions 0-31, hardware IRQs 32-47, software 48-255)
+    \item \textbf{PIC Configuration}: 8259 Programmable Interrupt Controller remapping to avoid exception conflicts
+    \item \textbf{Exception Handlers}: Default fail-safe handler using CLI-HLT sequence for unhandled exceptions
+    \item \textbf{Keyboard ISR}: Interrupt-driven input with circular buffer, shift-key state tracking, and scancode translation
+    \item \textbf{Timer Interrupt}: 100Hz PIT (Programmable Interval Timer) for preemptive scheduling
+\end{itemize}
+
+\subsection*{4. Process Management}
+\begin{itemize}
+    \item \textbf{Process Control Blocks (PCB)}: Complete process state including PID, state, ESP, stack base, name, time slice, and CPU time
+    \item \textbf{Process States}: Five-state model (UNUSED, READY, RUNNING, BLOCKED, TERMINATED)
+    \item \textbf{Process Creation}: Dynamic stack allocation with initial context frame (EFLAGS, CS, EIP, general-purpose registers)
+    \item \textbf{Process Table}: Static array supporting up to MAX\_PROCESSES concurrent processes
+    \item \textbf{Context Switching}: Assembly-level register save/restore for CPU state transitions
+\end{itemize}
+
+\subsection*{5. Scheduling Algorithm}
+\begin{itemize}
+    \item \textbf{Round-Robin Scheduler}: Fair CPU time distribution using circular FIFO ready queue
+    \item \textbf{Preemptive Multitasking}: Timer-driven (100ms time slices) forced context switches
+    \item \textbf{Ready Queue}: Circular buffer implementation with head/tail pointers for efficient process management
+    \item \textbf{Context Switch Mechanism}: Low-level assembly for saving/restoring ESP and callee-saved registers
+    \item \textbf{Scheduler Tick}: Decrements time slices, triggers preemption, and updates CPU time statistics
+\end{itemize}
+
+\subsection*{6. IPC and Synchronization}
+\begin{itemize}
+    \item \textbf{Critical Sections}: Interrupt disabling (CLI/STI) for atomic operations on shared data
+    \item \textbf{Producer-Consumer Pattern}: Keyboard ISR (producer) and user code (consumer) with circular buffer
+    \item \textbf{Disk Synchronization}: Busy-waiting loops (\texttt{ata\_wait\_bsy}, \texttt{ata\_wait\_drq}) for hardware coordination
+    \item \textbf{Cache Flush}: Explicit ATA CACHE FLUSH command to ensure data persistence
+\end{itemize}
+
+\subsection*{7. File System (JOSFS)}
+\begin{itemize}
+    \item \textbf{Custom Block-Based Design}: 512-byte sectors with superblock (block 0), index table (blocks 1-8), and data blocks (9+)
+    \item \textbf{Superblock}: Magic number verification (0x4A4F5346 = ``JOSF''), total block count, and metadata
+    \item \textbf{Directory Entries}: File metadata including name, start block, size, type (file/directory), and in-use flag
+    \item \textbf{Fixed Allocation}: Each file gets 8 blocks (4KB maximum) for simplified management
+    \item \textbf{File Operations}: Complete read/write API with bounds checking and zero-padding for partial blocks
+    \item \textbf{Directory Listing}: FIFO-ordered file browsing with path-based filtering
+\end{itemize}
+
+\subsection*{8. Security Mechanisms}
+\begin{itemize}
+    \item \textbf{Input Validation}: Filename sanitization replacing dangerous characters (/, \textbackslash, :, *, ?, etc.) with underscores
+    \item \textbf{Bounds Checking}: File size clamping (4KB max), VGA cursor coordinate validation to prevent buffer overflows
+    \item \textbf{Memory Protection}: Ring 0 privilege level with GDT-based segmentation
+    \item \textbf{Exception Handling}: Fail-safe handlers preventing undefined behavior from corrupting data
+    \item \textbf{Data Integrity}: ATA cache flush commands ensuring write persistence to disk platters
+\end{itemize}
+
+\subsection*{9. Foundation: xv6 Operating System}
+\begin{itemize}
+    \item \textbf{Base Architecture}: MIT's xv6 Unix-like teaching OS used as reference and starting point
+    \item \textbf{Code Reduction}: Simplified from 10,000+ lines to ~2,500 lines by removing unnecessary Unix features
+    \item \textbf{Custom Filesystem}: Replaced xv6's log-structured FS with simpler JOSFS optimized for journaling
+    \item \textbf{Specialized Interface}: Removed Unix shell, implemented VGA-based journaling UI with mood tracking
+    \item \textbf{Conceptual Alignment}: Maintained core OS mechanisms (GDT, IDT, PIC, scheduling) while diverging in complexity
+\end{itemize}
+
+\subsection*{10. Technical Specifications}
+\begin{itemize}
+    \item \textbf{Language}: ~2,500 lines of C and x86 assembly (no external libraries)
+    \item \textbf{Boot Method}: GRUB Multiboot specification via bootable ISO image
+    \item \textbf{Target Platform}: x86 (i386) 32-bit architecture
+    \item \textbf{Emulation}: QEMU system emulator with 128MB RAM allocation
+    \item \textbf{Display}: 80×25 VGA text mode with 16-color palette
+    \item \textbf{Storage}: 16MB virtual disk (32,768 sectors × 512 bytes)
+    \item \textbf{Timer Frequency}: 100Hz (10ms ticks) for scheduling and timestamping
+\end{itemize}
+
+\vspace{0.5cm}
+\noindent\textit{The following sections provide detailed explanations with code listings, diagrams, and technical analysis of each component.}
+
+\newpage
+
+\section{Introduction}
+
+
+JournalOS demonstrates fundamental operating system concepts through a practical implementation that boots on x86 hardware. The system provides a functional journaling interface while showcasing core OS mechanisms.
+
+\subsection{System Overview}
+
+The key features include:
+\begin{itemize}
+    \item Bootable OS using GRUB Multiboot specification
+    \item VGA Text Mode display (80×25 characters)
+    \item Interrupt-driven keyboard input
+    \item Real-Time Clock for automatic timestamps
+    \item Custom file system (JOSFS) with persistent storage
+    \item Mood-based organization for journal entries
+\end{itemize}
+
+\subsection{Architecture}
+
+The system follows a monolithic kernel design with components for bootloading, kernel core (GDT, IDT), device drivers (VGA, Keyboard, RTC, ATA Disk), file system (JOSFS), and user interface.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{architecture.png}
+\caption{JournalOS System Architecture}
+\label{fig:architecture}
+\end{figure}
+\clearpage
+
+\newpage
+
+\thispagestyle{empty}
+
+% Boot loader - Page 1
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{1.jpeg}
+    \caption{Boot loader.}
+    \label{fig:bootloader}
+\end{figure}
+
+
+% Login interface - Page 2
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{11.jpeg}
+    \caption{Login interface.}
+    \label{fig:login}
+\end{figure}
+\clearpage
+
+% Welcome Screen - Page 3
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{2.jpeg}
+    \caption{Welcome Screen.}
+    \label{fig:welcome}
+\end{figure}
+
+
+% Choose a mood - Page 4
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{3.jpeg}
+    \caption{Choose a mood.}
+    \label{fig:mood}
+\end{figure}
+
+
+% Create a journal - Page 5
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{4.jpeg}
+    \caption{Create a journal.}
+    \label{fig:create}
+\end{figure}
+\clearpage
+
+% Journal interface - Page 6
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{5.jpeg}
+    \caption{Journal interface.}
+    \label{fig:journal}
+\end{figure}
+
+
+% Saved entries based on mood - Page 7
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{6.jpeg}
+    \caption{Saved entries based on mood.}
+    \label{fig:saved_mood}
+\end{figure}
+
+
+% Saved history - Page 8
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{7.jpeg}
+    \caption{Saved history.}
+    \label{fig:history}
+\end{figure}
+\clearpage
+
+% Open saved journal - Page 9
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{8.jpeg}
+    \caption{Open saved journal.}
+    \label{fig:open}
+\end{figure}
+
+% Statistics percentages - Page 10
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{9.jpeg}
+    \caption{Statistics percentages.}
+    \label{fig:stats}
+\end{figure}
+
+% Shut down - Page 11
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{10.jpeg}
+    \caption{Shut down.}
+    \label{fig:shutdown}
+\end{figure}
+
+
+
+
+\newpage
+
+\section{Hardware}
+
+
+JournalOS interacts with hardware through direct port I/O and memory-mapped I/O using x86 instructions.
+
+\subsection{Port I/O Operations}
+
+All hardware communication uses inline assembly for efficiency:
+
+\begin{lstlisting}[language=C, caption=Port I/O Functions]
+static inline void outb(uint16_t port, uint8_t value) {
+    __asm__ volatile("outb %0, %1" 
+        : : "a"(value), "Nd"(port));
+}
+
+static inline uint8_t inb(uint16_t port) {
+    uint8_t ret;
+    __asm__ volatile("inb %1, %0" 
+        : "=a"(ret) : "Nd"(port));
+    return ret;
+}
+
+static inline uint16_t inw(uint16_t port) {
+    uint16_t ret;
+    __asm__ volatile("inw %1, %0" 
+        : "=a"(ret) : "Nd"(port));
+    return ret;
+}
+\end{lstlisting}
+
+\textbf{Explanation:} These functions provide the fundamental hardware communication mechanism:
+\begin{itemize}
+    \item \texttt{outb(port, value)}: Writes a byte to an I/O port using the x86 \texttt{OUT} instruction. The \texttt{"a"} constraint places the value in the AL register, and \texttt{"Nd"} places the port in DX.
+    \item \texttt{inb(port)}: Reads a byte from an I/O port using the \texttt{IN} instruction. The result is returned from the AL register via the \texttt{"=a"} output constraint.
+    \item \texttt{inw(port)}: Similar to \texttt{inb} but reads a 16-bit word, useful for bulk data transfers like disk I/O.
+    \item The \texttt{volatile} keyword prevents compiler optimization from reordering or eliminating these I/O operations.
+\end{itemize}
+
+\subsection{VGA Display Driver}
+
+The VGA driver implements memory-mapped I/O at address \texttt{0xB8000}:
+
+\begin{lstlisting}[language=C, caption=VGA Driver Implementation]
+static uint16_t *vga_buffer = (uint16_t *)0xB8000;
+static uint8_t cursor_x = 0, cursor_y = 0;
+static uint8_t color = 0x0F;
+
+static inline uint16_t vga_entry(char c, uint8_t color) {
+    return (uint16_t)c | (uint16_t)color << 8;
+}
+
+void vga_putchar(char c) {
+    if (c == '\n') { vga_newline(); return; }
+    
+    const int idx = cursor_y * VGA_WIDTH + cursor_x;
+    vga_buffer[idx] = vga_entry(c, color);
+    
+    if (++cursor_x >= VGA_WIDTH) vga_newline();
+}
+\end{lstlisting}
+
+\textbf{Explanation:} The VGA text buffer is a 2D array of 16-bit entries at physical address \texttt{0xB8000}:
+\begin{itemize}
+    \item Each entry is 16 bits: lower 8 bits = ASCII character, upper 8 bits = color attribute (foreground + background).
+    \item \texttt{vga\_entry()}: Combines a character and color into a single 16-bit VGA entry using bitwise OR and shift.
+    \item \texttt{vga\_putchar()}: Calculates the linear index from 2D coordinates (\texttt{row * 80 + column}), writes the entry directly to video memory, and advances the cursor.
+    \item Color \texttt{0x0F} = white foreground (F) on black background (0).
+\end{itemize}
+
+\subsection{ATA Disk Driver}
+
+The disk driver implements PIO mode for sector-level access:
+
+\begin{lstlisting}[language=C, caption=ATA Disk Read/Write]
+#define ATA_PRIMARY_IO 0x1F0
+
+void disk_read_sector(uint32_t lba, uint8_t *buffer) {
+    ata_wait_bsy();
+    outb(ATA_PRIMARY_IO + 6, 0xE0 | ((lba >> 24) & 0x0F));
+    outb(ATA_PRIMARY_IO + 2, 1);  // Sector count
+    outb(ATA_PRIMARY_IO + 3, (uint8_t)lba);
+    outb(ATA_PRIMARY_IO + 4, (uint8_t)(lba >> 8));
+    outb(ATA_PRIMARY_IO + 5, (uint8_t)(lba >> 16));
+    outb(ATA_PRIMARY_IO + 7, 0x20);  // READ command
+    
+    ata_wait_drq();
+    uint16_t *buf16 = (uint16_t *)buffer;
+    for (int i = 0; i < 256; i++)
+        buf16[i] = inw(ATA_PRIMARY_IO);
+}
+\end{lstlisting}
+
+\textbf{Explanation:} This implements the ATA PIO (Programmed I/O) protocol:
+\begin{itemize}
+    \item \texttt{ata\_wait\_bsy()}: Polls the status register until the BSY (busy) bit clears, indicating the drive is ready.
+    \item The 28-bit LBA (Logical Block Address) is split across ports: bits 0-7, 8-15, 16-23 go to ports +3, +4, +5; bits 24-27 go to port +6 with the drive select bits.
+    \item \texttt{0xE0} selects the master drive in LBA mode.
+    \item Command \texttt{0x20} is the READ SECTORS command.
+    \item After \texttt{ata\_wait\_drq()} confirms data is ready, the loop reads 256 words (512 bytes = 1 sector) from the data port.
+\end{itemize}
+
+\subsection{Real-Time Clock}
+
+The RTC reads from CMOS memory with BCD conversion:
+
+\begin{lstlisting}[language=C, caption=RTC Driver]
+#define CMOS_ADDRESS 0x70
+#define CMOS_DATA    0x71
+
+static uint8_t read_cmos(uint8_t reg) {
+    outb(CMOS_ADDRESS, reg);
+    return inb(CMOS_DATA);
+}
+
+void rtc_get_time(rtc_time_t *time) {
+    time->second = bcd_to_binary(read_cmos(0x00));
+    time->minute = bcd_to_binary(read_cmos(0x02));
+    time->hour   = bcd_to_binary(read_cmos(0x04));
+    time->day    = bcd_to_binary(read_cmos(0x07));
+    time->month  = bcd_to_binary(read_cmos(0x08));
+    time->year   = 2000 + bcd_to_binary(read_cmos(0x09));
+}
+\end{lstlisting}
+
+\textbf{Explanation:} The CMOS/RTC uses an indexed addressing scheme:
+\begin{itemize}
+    \item \texttt{read\_cmos(reg)}: First writes the register number to port \texttt{0x70}, then reads the value from port \texttt{0x71}. This two-step process selects which CMOS register to access.
+    \item CMOS registers 0x00-0x09 contain time/date values in BCD (Binary-Coded Decimal) format, where each nibble represents a decimal digit (e.g., 0x59 = 59).
+    \item \texttt{bcd\_to\_binary()}: Converts BCD to binary by extracting tens (divide by 16) and ones (modulo 16) digits.
+    \item Register 0x09 stores only the 2-digit year, so we add 2000 for the full year.
+\end{itemize}
+
+\newpage
+
+\section{Memory Management}
+
+
+JournalOS implements basic memory management with a flat memory model suitable for embedded systems.
+
+\subsection{Memory Layout}
+
+\begin{table}[h]
+\centering
+\caption{System Memory Map}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Address Range} & \textbf{Description} \\
+\hline
+0x00100000-0x001FFFFF & Kernel Code/Data \\
+0x00200000-0x002FFFFF & Kernel Stack \\
+0x00300000-0x003FFFFF & Editor Buffer \\
+0x00500000-0x005FFFFF & Reader Buffer \\
+0x000B8000-0x000B8FA0 & VGA Text Buffer \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Stack Initialization}
+
+The bootloader allocates a 64KB stack:
+
+\begin{lstlisting}[language={[x86masm]Assembler}, caption=Bootloader Stack Setup]
+.section .bss
+.align 16
+stack_bottom:
+    .skip 65536    ; 64 KiB stack
+stack_top:
+
+.section .text
+.global _start
+_start:
+    mov $stack_top, %esp
+    pushl $0
+    popf
+    call kmain
+\end{lstlisting}
+
+\textbf{Explanation:} This assembly code sets up the execution environment before calling the C kernel:
+\begin{itemize}
+    \item \texttt{.section .bss}: Places the stack in the BSS segment (uninitialized data), which is zeroed at load time.
+    \item \texttt{.align 16}: Ensures 16-byte alignment for SSE compatibility and performance.
+    \item \texttt{.skip 65536}: Reserves 64KB of uninitialized memory for the stack.
+    \item \texttt{mov \$stack\_top, \%esp}: Sets the stack pointer to the TOP of the reserved area (stacks grow downward on x86).
+    \item \texttt{pushl \$0; popf}: Clears the EFLAGS register to a known state.
+    \item \texttt{call kmain}: Transfers control to the C kernel entry point.
+\end{itemize}
+
+\subsection{Memory Operations}
+
+Optimized using x86 string instructions:
+
+\begin{lstlisting}[language=C, caption=Memory Operations]
+void *kmemset(void *dest, int val, size_t len) {
+    if (len == 0) return dest;
+    __asm__ volatile("rep stosb"
+        : "+D"(dest), "+c"(len)
+        : "a"((unsigned char)val) : "memory");
+    return dest;
+}
+
+void *kmemcpy(void *dest, const void *src, size_t len) {
+    if (len == 0) return dest;
+    __asm__ volatile("rep movsb"
+        : "+D"(dest), "+S"(src), "+c"(len) : : "memory");
+    return dest;
+}
+\end{lstlisting}
+
+\textbf{Explanation:} These use x86 string instructions for efficient memory operations:
+\begin{itemize}
+    \item \texttt{rep stosb}: Repeats ``store byte'' ECX times, writing AL to [EDI] and incrementing EDI. The \texttt{+D}, \texttt{+c}, \texttt{a} constraints bind registers EDI, ECX, and AL respectively.
+    \item \texttt{rep movsb}: Repeats ``move byte'' ECX times, copying from [ESI] to [EDI] and incrementing both. Uses source (\texttt{+S}) and destination (\texttt{+D}) registers.
+    \item The \texttt{"memory"} clobber tells the compiler that memory is modified, preventing unsafe optimizations.
+    \item These single-instruction loops are faster than C loops due to CPU microcode optimization.
+\end{itemize}
+
+\subsection{Global Descriptor Table}
+
+The GDT defines protected mode segments:
+
+\begin{lstlisting}[language=C, caption=GDT Setup]
+struct gdt_entry {
+    uint16_t limit_low;
+    uint16_t base_low;
+    uint8_t  base_middle;
+    uint8_t  access;
+    uint8_t  granularity;
+    uint8_t  base_high;
+} __attribute__((packed));
+
+void gdt_init(void) {
+    gp.limit = (sizeof(struct gdt_entry) * 3) - 1;
+    gp.base = (uint32_t)&gdt;
+    
+    gdt_set_gate(0, 0, 0, 0, 0);  // NULL
+    gdt_set_gate(1, 0, 0xFFFFFFFF, 0x9A, 0xCF);  // Code
+    gdt_set_gate(2, 0, 0xFFFFFFFF, 0x92, 0xCF);  // Data
+    
+    gdt_flush((uint32_t)&gp);
+}
+\end{lstlisting}
+
+\textbf{Explanation:} The GDT defines memory segments for protected mode:
+\begin{itemize}
+    \item \texttt{gdt\_entry}: 8-byte structure with base address split across 3 fields and limit across 2 fields (historical x86 design).
+    \item \texttt{\_\_attribute\_\_((packed))}: Prevents compiler padding, ensuring exact memory layout.
+    \item Entry 0 (NULL): Required by x86---accessing segment 0 causes a fault.
+    \item Entry 1 (Code, \texttt{0x9A}): Present, Ring 0, Code segment, Execute/Read.
+    \item Entry 2 (Data, \texttt{0x92}): Present, Ring 0, Data segment, Read/Write.
+    \item \texttt{0xCF} granularity: 4KB pages, 32-bit segment, limit = 4GB (flat memory model).
+    \item \texttt{gdt\_flush}: Loads the GDT register (GDTR) with the \texttt{lgdt} instruction.
+\end{itemize}
+
+\newpage
+
+\section{Interrupts}
+
+
+The system implements interrupt handling using the x86 Interrupt Descriptor Table.
+
+\subsection{IDT Structure}
+
+\begin{lstlisting}[language=C, caption=IDT Entry Structure]
+#define IDT_ENTRIES 256
+
+struct idt_entry {
+    uint16_t base_low;
+    uint16_t selector;
+    uint8_t  always0;
+    uint8_t  flags;
+    uint16_t base_high;
+} __attribute__((packed));
+
+static struct idt_entry idt[IDT_ENTRIES];
+\end{lstlisting}
+
+\textbf{Explanation:} The IDT maps interrupt numbers (0-255) to handler functions:
+\begin{itemize}
+    \item \texttt{base\_low/base\_high}: The handler address is split into two 16-bit halves (x86 legacy format).
+    \item \texttt{selector}: Code segment selector (\texttt{0x08} = kernel code segment from GDT).
+    \item \texttt{flags}: Contains Present bit, privilege level (DPL), and gate type (\texttt{0x8E} = 32-bit interrupt gate, Ring 0).
+    \item 256 entries cover: CPU exceptions (0-31), hardware IRQs (32-47), and software interrupts (48-255).
+\end{itemize}
+
+\subsection{PIC Remapping}
+
+The PIC is remapped to avoid conflicts with CPU exceptions:
+
+\begin{lstlisting}[language=C, caption=PIC Initialization]
+void irq_install(void) {
+    // Remap PIC
+    outb(0x20, 0x11); outb(0xA0, 0x11);
+    outb(0x21, 0x20); outb(0xA1, 0x28);
+    outb(0x21, 0x04); outb(0xA1, 0x02);
+    outb(0x21, 0x01); outb(0xA1, 0x01);
+    outb(0x21, 0xFD); // Keyboard only
+    outb(0xA1, 0xFF);
+    
+    idt_set_gate(33, (uint32_t)keyboard_handler_asm, 
+                 0x08, 0x8E);
+    __asm__ volatile("sti");
+}
+\end{lstlisting}
+
+\textbf{Explanation:} The 8259 PIC must be remapped because default IRQ0-7 conflict with CPU exceptions:
+\begin{itemize}
+    \item \texttt{0x11} to ports \texttt{0x20/0xA0}: ICW1 (Initialization Command Word) starts configuration.
+    \item \texttt{0x20} to port \texttt{0x21}: Master PIC offset---IRQ0 becomes interrupt 32.
+    \item \texttt{0x28} to port \texttt{0xA1}: Slave PIC offset---IRQ8 becomes interrupt 40.
+    \item \texttt{0x04/0x02}: ICW3 defines master-slave cascade (slave on IRQ2).
+    \item \texttt{0xFD}: Interrupt mask---only IRQ1 (keyboard) is enabled (bit 1 = 0).
+    \item \texttt{sti}: Enables interrupts by setting the IF flag in EFLAGS.
+\end{itemize}
+
+\subsection{Keyboard Handler}
+
+Interrupt-driven with circular buffer:
+
+\begin{lstlisting}[language=C, caption=Keyboard Interrupt Handler]
+static char key_buffer[KEY_BUFFER_SIZE];
+static int buffer_read = 0, buffer_write = 0;
+
+void keyboard_handler(void) {
+    uint8_t scancode = inb(0x60);
+    
+    if (scancode == 0x2A || scancode == 0x36)
+        shift_pressed = 1;
+    else if (scancode == 0xAA || scancode == 0xB6)
+        shift_pressed = 0;
+    else if (!(scancode & 0x80)) {
+        char ascii = shift_pressed ? 
+            scancode_to_ascii_shift[scancode] :
+            scancode_to_ascii[scancode];
+        if (ascii) {
+            key_buffer[buffer_write] = ascii;
+            buffer_write = (buffer_write + 1) % KEY_BUFFER_SIZE;
+        }
+    }
+    outb(0x20, 0x20);  // EOI
+}
+\end{lstlisting}
+
+\textbf{Explanation:} This ISR (Interrupt Service Routine) handles keyboard events:
+\begin{itemize}
+    \item \texttt{inb(0x60)}: Reads the scancode from the keyboard controller's data port.
+    \item Scancodes \texttt{0x2A/0x36}: Left/Right Shift key pressed. \texttt{0xAA/0xB6}: Shift released (bit 7 set = key release).
+    \item \texttt{!(scancode \& 0x80)}: Filters out key-release events (only process key-press).
+    \item \texttt{scancode\_to\_ascii[]}: Lookup table converts hardware scancodes to ASCII characters.
+    \item \texttt{buffer\_write = (buffer\_write + 1) \% SIZE}: Circular buffer with modulo wrap-around for producer-consumer pattern.
+    \item \texttt{outb(0x20, 0x20)}: Sends End-Of-Interrupt (EOI) signal to PIC, allowing future interrupts.
+\end{itemize}
+
+\newpage
+
+\section{Processes and Threads}
+
+
+JournalOS implements a process management system with Process Control Blocks (PCBs) to support multitasking.
+
+\subsection{Process Control Block}
+
+Each process is represented by a PCB containing execution state:
+
+\begin{lstlisting}[language=C, caption=PCB Structure (process.h)]
+typedef enum {
+    PROCESS_UNUSED = 0,
+    PROCESS_READY,
+    PROCESS_RUNNING,
+    PROCESS_BLOCKED,
+    PROCESS_TERMINATED
+} process_state_t;
+
+typedef struct {
+    uint32_t pid;              // Process ID
+    process_state_t state;     // Current state
+    uint32_t esp;              // Stack pointer
+    uint32_t stack_base;       // Base of stack
+    char name[32];             // Process name
+    uint32_t time_slice;       // Remaining time slice
+    uint32_t total_ticks;      // Total CPU time used
+} pcb_t;
+\end{lstlisting}
+
+\textbf{Explanation:} The Process Control Block stores all per-process state:
+\begin{itemize}
+    \item \texttt{process\_state\_t}: Defines the process lifecycle states used by the scheduler.
+    \item \texttt{pid}: Unique process identifier assigned at creation (incrementing counter).
+    \item \texttt{esp}: Saved stack pointer---critical for context switching. When switching away, ESP is saved here; when switching back, ESP is restored from here.
+    \item \texttt{time\_slice}: Decremented each timer tick; when zero, the process is preempted.
+    \item \texttt{total\_ticks}: Accumulates CPU time for statistics/debugging.
+\end{itemize}
+
+\subsection{Process Creation}
+
+Processes are created with their own stack and initial context:
+
+\begin{lstlisting}[language=C, caption=Process Creation (process.c)]
+int process_create(const char *name, void (*entry_point)(void)) {
+    int slot = find_free_slot();
+    if (slot < 0) return -1;
+    
+    pcb_t *proc = &process_table[slot];
+    proc->pid = next_pid++;
+    proc->state = PROCESS_READY;
+    proc->time_slice = DEFAULT_TIME_SLICE;
+    
+    // Set up stack (grows downward)
+    uint32_t *stack = (uint32_t *)
+        &process_stacks[slot][PROCESS_STACK_SIZE];
+    
+    // Initial stack frame for context switch
+    *(--stack) = 0x202;    // EFLAGS (interrupts enabled)
+    *(--stack) = 0x08;     // CS (code segment)
+    *(--stack) = (uint32_t)entry_point;  // EIP
+    
+    // General purpose registers (pusha format)
+    for (int i = 0; i < 8; i++) *(--stack) = 0;
+    
+    proc->esp = (uint32_t)stack;
+    scheduler_add_process(proc);
+    return proc->pid;
+}
+\end{lstlisting}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.75\textwidth]{process_states.png}
+\caption{Process State Transitions}
+\label{fig:process_states}
+\end{figure}
+
+\textbf{Explanation:} Process creation builds an initial stack frame that mimics an interrupted process:
+\begin{itemize}
+    \item \texttt{find\_free\_slot()}: Scans the process table for an \texttt{UNUSED} entry.
+    \item Stack grows downward, so we start at \texttt{PROCESS\_STACK\_SIZE} and decrement.
+    \item The fake interrupt frame is pushed in reverse order: EFLAGS (\texttt{0x202} = interrupts enabled), CS (code segment \texttt{0x08}), and EIP (the entry point function address).
+    \item Zero the 8 general-purpose registers (matches the \texttt{pusha} layout).
+    \item When the scheduler switches to this process, it will ``return'' to the entry point function as if from an interrupt.
+\end{itemize}
+
+\subsection{Kernel Initialization}
+
+The kernel initializes process and scheduler subsystems:
+
+\begin{lstlisting}[language=C, caption=Kernel Main with Scheduler]
+void kmain(void) {
+    vga_init();
+    gdt_init();
+    idt_init();
+    keyboard_init();
+    rtc_init();
+    
+    process_init();    // Initialize process table
+    scheduler_init();  // Initialize scheduler
+    
+    irq_install();     // Enable timer @ 100Hz
+    josfs_init();
+    
+    ui_splash();
+    ui_menu();
+    halt();
+}
+\end{lstlisting}
+
+\newpage
+
+
+\section{Scheduling Algorithms}
+
+
+JournalOS implements a \textbf{preemptive round-robin scheduler} with configurable time slices.
+
+\subsection{Ready Queue}
+
+A circular buffer maintains the ready queue for round-robin ordering:
+
+\begin{lstlisting}[language=C, caption=Ready Queue Implementation]
+#define READY_QUEUE_SIZE MAX_PROCESSES
+static pcb_t *ready_queue[READY_QUEUE_SIZE];
+static int queue_head = 0, queue_tail = 0;
+static int queue_count = 0;
+
+void scheduler_add_process(pcb_t *process) {
+    if (queue_count >= READY_QUEUE_SIZE) return;
+    ready_queue[queue_tail] = process;
+    queue_tail = (queue_tail + 1) % READY_QUEUE_SIZE;
+    queue_count++;
+}
+
+static pcb_t *get_next_process(void) {
+    if (queue_count == 0) return 0;
+    pcb_t *proc = ready_queue[queue_head];
+    queue_head = (queue_head + 1) % READY_QUEUE_SIZE;
+    queue_count--;
+    return proc;
+}
+\end{lstlisting}
+
+\textbf{Explanation:} The ready queue implements a circular buffer for FIFO ordering:
+\begin{itemize}
+    \item \texttt{queue\_head}: Index of the next process to run (front of queue).
+    \item \texttt{queue\_tail}: Index where the next process will be inserted (back of queue).
+    \item \texttt{\% READY\_QUEUE\_SIZE}: Modulo arithmetic enables wrap-around, making it circular.
+    \item \texttt{scheduler\_add\_process}: Inserts at tail (enqueue operation).
+    \item \texttt{get\_next\_process}: Removes from head (dequeue operation).
+    \item This FIFO queue ensures each process gets a turn in round-robin order.
+\end{itemize}
+
+\subsection{Context Switch}
+
+Context switching is implemented in assembly to save/restore registers:
+
+\begin{lstlisting}[language={[x86masm]Assembler}, caption=Context Switch Assembly]
+.global context_switch
+context_switch:
+    mov 4(%esp), %eax    # old_esp pointer
+    mov 8(%esp), %ecx    # new_esp value
+    
+    # Save callee-saved registers
+    push %ebp
+    push %ebx
+    push %esi
+    push %edi
+    
+    mov %esp, (%eax)     # Save current ESP
+    mov %ecx, %esp       # Load new stack
+    
+    # Restore registers from new stack
+    pop %edi
+    pop %esi
+    pop %ebx
+    pop %ebp
+    ret
+\end{lstlisting}
+
+\textbf{Explanation:} Context switching saves/restores CPU state between processes:
+\begin{itemize}
+    \item Arguments passed via stack: \texttt{old\_esp} pointer at \texttt{4(\%esp)}, \texttt{new\_esp} value at \texttt{8(\%esp)}.
+    \item \texttt{push ebp/ebx/esi/edi}: Saves the callee-saved registers (C calling convention) onto the current stack.
+    \item \texttt{mov \%esp, (\%eax)}: Saves the current stack pointer to the old process's PCB.
+    \item \texttt{mov \%ecx, \%esp}: Switches to the new process's stack---this is the actual context switch.
+    \item \texttt{pop edi/esi/ebx/ebp}: Restores the new process's saved registers.
+    \item \texttt{ret}: Pops the return address from the new stack, resuming execution in the new process.
+\end{itemize}
+
+\subsection{Round-Robin Schedule Function}
+
+The scheduler selects the next process in FIFO order:
+
+\begin{lstlisting}[language=C, caption=Round-Robin Scheduler]
+void schedule(void) {
+    if (!scheduler_running) return;
+    
+    pcb_t *current = process_get_current();
+    pcb_t *next = NULL;
+    
+    // Add current back to queue (round-robin)
+    if (current && current->state == PROCESS_RUNNING) {
+        current->state = PROCESS_READY;
+        scheduler_add_process(current);
+    }
+    
+    next = get_next_process();
+    if (!next) return;
+    
+    if (next == current) {
+        next->state = PROCESS_RUNNING;
+        next->time_slice = DEFAULT_TIME_SLICE;
+        return;
+    }
+    
+    // Context switch
+    next->state = PROCESS_RUNNING;
+    next->time_slice = DEFAULT_TIME_SLICE;
+    context_switches++;
+    
+    pcb_t *old = current;
+    process_set_current(next);
+    
+    if (old) context_switch(&old->esp, next->esp);
+}
+\end{lstlisting}
+
+\textbf{Explanation:} The core round-robin scheduling algorithm:
+\begin{itemize}
+    \item If a currently running process exists, it's moved from RUNNING to READY state and re-added to the back of the queue (round-robin fairness).
+    \item \texttt{get\_next\_process()}: Removes the next process from the front of the queue (FIFO order).
+    \item If the same process is selected (only one process), just reset its time slice without context switching.
+    \item Otherwise, update the next process's state and time slice, then call \texttt{context\_switch()} to save the old process's ESP and load the new process's ESP.
+\end{itemize}
+
+\subsection{Timer-Based Preemption}
+
+The PIT fires at 100Hz, decrementing time slices:
+
+\begin{lstlisting}[language=C, caption=Preemptive Timer Handler]
+#define PIT_FREQUENCY 1193182
+#define TIMER_HZ      100
+#define DEFAULT_TIME_SLICE 10  // 100ms
+
+void scheduler_tick(void) {
+    total_ticks++;
+    
+    pcb_t *current = process_get_current();
+    if (!current) return;
+    
+    current->total_ticks++;
+    if (current->time_slice > 0)
+        current->time_slice--;
+    
+    // Time slice expired - preempt
+    if (current->time_slice == 0)
+        schedule();
+}
+
+// Called from timer interrupt
+void timer_handler(void) {
+    scheduler_tick();
+    outb(0x20, 0x20);  // EOI
+}
+\end{lstlisting}
+
+\textbf{Explanation:} The timer handler implements preemptive scheduling:
+\begin{itemize}
+    \item \texttt{PIT\_FREQUENCY} (1.193182 MHz): The base oscillator frequency of the 8254 PIT.
+    \item \texttt{TIMER\_HZ = 100}: Configures 100 ticks/second (10ms per tick).
+    \item \texttt{DEFAULT\_TIME\_SLICE = 10}: Each process gets 10 ticks = 100ms before preemption.
+    \item \texttt{scheduler\_tick()}: Decrements the current process's time slice each tick. When it reaches zero, \texttt{schedule()} forces a context switch.
+    \item \texttt{timer\_handler()}: The actual ISR that calls \texttt{scheduler\_tick()}, then sends EOI to the PIC.
+\end{itemize}
+
+\subsection{PIT Configuration}
+
+The Programmable Interval Timer is configured for 100Hz:
+
+\begin{lstlisting}[language=C, caption=PIT Initialization]
+static void pit_init(void) {
+    uint16_t divisor = PIT_FREQUENCY / TIMER_HZ;
+    
+    // Mode 3: Square wave generator
+    outb(0x43, 0x36);
+    outb(0x40, (uint8_t)(divisor & 0xFF));
+    outb(0x40, (uint8_t)(divisor >> 8));
+}
+
+void irq_install(void) {
+    // ... PIC remapping ...
+    outb(0x21, 0xFC);  // Enable IRQ0 (timer) + IRQ1
+    pit_init();
+    idt_set_gate(32, (uint32_t)timer_handler_asm, 0x08, 0x8E);
+    __asm__ volatile("sti");
+}
+\end{lstlisting}
+
+\newpage
+
+
+\section{IPC and Synchronization}
+
+
+Basic synchronization primitives protect shared resources.
+
+\subsection{Critical Sections}
+
+\begin{lstlisting}[language=C, caption=Critical Section Protection]
+void keyboard_clear_buffer(void) {
+    __asm__ volatile("cli");  // Enter critical section
+    buffer_read = 0;
+    buffer_write = 0;
+    __asm__ volatile("sti");  // Exit critical section
+}
+\end{lstlisting}
+
+\textbf{Explanation:} Critical section protection using interrupt disabling:
+\begin{itemize}
+    \item \texttt{cli}: Clears the Interrupt Flag, disabling all maskable interrupts. No timer or keyboard interrupts can occur.
+    \item The buffer indices can be safely reset without race conditions from the keyboard ISR.
+    \item \texttt{sti}: Sets the Interrupt Flag, re-enabling interrupts.
+    \item This is the simplest synchronization mechanism---effective but disables all interrupts, so critical sections should be short.
+\end{itemize}
+
+\subsection{Producer-Consumer Pattern}
+
+The keyboard buffer demonstrates this pattern where the interrupt handler is the producer and user code is the consumer.
+
+\subsection{Disk I/O Synchronization}
+
+\begin{lstlisting}[language=C, caption=Disk Synchronization]
+static void ata_wait_bsy(void) {
+    for (int i = 0; i < 100000; i++)
+        if (!(inb(ATA_PRIMARY_IO + 7) & 0x80)) return;
+}
+
+void disk_write_sector(uint32_t lba, const uint8_t *buffer) {
+    ata_wait_bsy();
+    // ... write command ...
+    ata_wait_drq();
+    // ... write data ...
+    ata_wait_bsy();
+    outb(ATA_PRIMARY_IO + 7, 0xE7); // CACHE FLUSH
+    ata_wait_bsy();
+}
+\end{lstlisting}
+
+\newpage
+
+\section{File Systems}
+
+
+JournalOS implements JOSFS, a block-based file system.
+
+\subsection{Disk Layout}
+
+\begin{table}[h]
+\centering
+\caption{JOSFS Disk Layout}
+\begin{tabular}{|c|l|}
+\hline
+\textbf{Block} & \textbf{Contents} \\
+\hline
+0 & Superblock \\
+1-8 & Index Table \\
+9+ & Data Blocks \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Data Structures}
+
+\begin{lstlisting}[language=C, caption=JOSFS Structures]
+#define JOSFS_BLOCK_SIZE    512
+#define JOSFS_MAX_ENTRIES   100
+#define JOSFS_ENTRY_BLOCKS  8
+#define JOSFS_MAGIC         0x4A4F5346
+
+typedef struct {
+    char     name[JOSFS_NAME_LEN];
+    uint32_t start_block;
+    uint32_t size;
+    uint8_t  type;  // 0=file, 1=directory
+    uint8_t  used;
+} __attribute__((packed)) josfs_entry_t;
+
+typedef struct {
+    uint32_t magic;
+    uint32_t total_blocks;
+    uint32_t index_blocks;
+    uint32_t data_start;
+} __attribute__((packed)) josfs_superblock_t;
+\end{lstlisting}
+
+\textbf{Explanation:} JOSFS data structures define the file system layout:
+\begin{itemize}
+    \item \texttt{JOSFS\_MAGIC} (0x4A4F5346): ASCII ``JOSF''---used to verify a valid filesystem.
+    \item \texttt{josfs\_entry\_t}: Directory entry with filename, starting block, size, type (file/directory), and in-use flag.
+    \item \texttt{JOSFS\_ENTRY\_BLOCKS = 8}: Each file gets 8 blocks = 4KB maximum size.
+    \item \texttt{josfs\_superblock\_t}: Block 0 metadata---magic number, total blocks, index table size, and first data block location.
+    \item \texttt{\_\_attribute\_\_((packed))}: Ensures no padding, so structures match disk layout exactly.
+\end{itemize}
+
+\subsection{File Operations}
+
+\begin{lstlisting}[language=C, caption=File Write Operation]
+int josfs_write_file(const char *path, const char *data, 
+                     uint32_t size) {
+    int idx = find_entry(path);
+    if (size > JOSFS_MAX_ENTRY_SIZE) 
+        size = JOSFS_MAX_ENTRY_SIZE;
+    
+    if (idx < 0) {
+        idx = find_free_entry();
+        if (idx < 0) return -1;
+        
+        kstrncpy(entries[idx].name, path, JOSFS_NAME_LEN-1);
+        entries[idx].type = JOSFS_FILE;
+        entries[idx].used = 1;
+        entries[idx].start_block = get_entry_start_block(idx);
+    }
+    
+    entries[idx].size = size;
+    
+    for (uint32_t i = 0; i < JOSFS_ENTRY_BLOCKS; i++) {
+        kmemset(block_buffer, 0, JOSFS_BLOCK_SIZE);
+        uint32_t offset = i * JOSFS_BLOCK_SIZE;
+        if (offset < size) {
+            uint32_t copy = (size - offset) > JOSFS_BLOCK_SIZE 
+                ? JOSFS_BLOCK_SIZE : (size - offset);
+            kmemcpy(block_buffer, data + offset, copy);
+        }
+        disk_write_sector(entries[idx].start_block + i, 
+                          block_buffer);
+    }
+    save_index_table();
+    return 0;
+}
+\end{lstlisting}
+
+\textbf{Explanation:} File write creates or updates a file on disk:
+\begin{itemize}
+    \item \texttt{find\_entry(path)}: Searches for existing file by name; returns index or -1.
+    \item Size clamping: Enforces 4KB maximum file size to prevent buffer overflows.
+    \item For new files: Allocates a free entry slot, copies the name, and calculates the starting block.
+    \item The write loop: Processes data in 512-byte chunks, clearing the buffer first (important for partial blocks), copying the appropriate portion, and writing each sector to disk.
+    \item \texttt{save\_index\_table()}: Persists the updated directory entries to disk.
+\end{itemize}
+\newpage
+
+
+\section{Security}
+
+
+JournalOS implements security mechanisms appropriate for an embedded system.
+
+\subsection{Ring 0 Protection}
+
+All code runs in Ring 0 with segment-level protection via the GDT.
+
+\subsection{Input Validation}
+
+\begin{lstlisting}[language=C, caption=Filename Sanitization]
+// Replace dangerous characters
+for (int i = 0; i < name_len && entry_name[i]; i++) {
+    char c = entry_name[i];
+    if (c == ' ' || c == '/' || c == '\\' || c == ':' || 
+        c == '*' || c == '?' || c == '"' || 
+        c == '<' || c == '>' || c == '|') {
+        journal_name[j++] = '_';
+    } else {
+        journal_name[j++] = c;
+    }
+}
+\end{lstlisting}
+
+\textbf{Explanation:} Input validation prevents path traversal and invalid filenames:
+\begin{itemize}
+    \item Iterates through each character of user-provided filename.
+    \item Dangerous characters (slash, backslash, etc.) could enable path traversal attacks or filesystem corruption.
+    \item Each dangerous character is replaced with underscore, sanitizing the input.
+    \item This whitelist approach ensures only safe characters reach the filesystem.
+\end{itemize}
+
+\subsection{Bounds Checking}
+
+\begin{lstlisting}[language=C, caption=Bounds Checking]
+int josfs_write_file(const char *path, const char *data, 
+                     uint32_t size) {
+    if (size > JOSFS_MAX_ENTRY_SIZE)
+        size = JOSFS_MAX_ENTRY_SIZE;  // Enforce 4KB limit
+    // ...
+}
+
+void vga_set_cursor(uint8_t x, uint8_t y) {
+    if (x >= VGA_WIDTH)  x = VGA_WIDTH - 1;
+    if (y >= VGA_HEIGHT) y = VGA_HEIGHT - 1;
+    cursor_x = x; cursor_y = y;
+}
+\end{lstlisting}
+
+\textbf{Explanation:} Bounds checking prevents buffer overflows and memory corruption:
+\begin{itemize}
+    \item \texttt{josfs\_write\_file}: Clamps file size to prevent writing beyond allocated blocks.
+    \item \texttt{vga\_set\_cursor}: Ensures cursor coordinates stay within the 80x25 display, preventing writes to memory outside the VGA buffer.
+    \item These defensive checks convert potential crashes into safe, bounded behavior.
+\end{itemize}
+\newpage
+
+
+\section{Secure Systems}
+
+
+\subsection{Trusted Computing Base}
+
+The TCB includes GRUB bootloader, approximately 1500 lines of kernel code, and no external library dependencies.
+
+\subsection{Exception Handling}
+
+\begin{lstlisting}[language=C, caption=Default Exception Handler]
+__asm__(".global default_exception_handler_asm\n"
+        "default_exception_handler_asm:\n"
+        "    cli\n"      // Disable interrupts
+        "1:  hlt\n"      // Halt
+        "    jmp 1b\n"); // Safety loop
+\end{lstlisting}
+
+\textbf{Explanation:} Fail-safe exception handling for critical errors:
+\begin{itemize}
+    \item \texttt{cli}: Disables interrupts to prevent further processing.
+    \item \texttt{hlt}: Halts the CPU until an interrupt (but interrupts are disabled).
+    \item \texttt{jmp 1b}: Jumps back to label `1' (backwards)---a safety loop in case of spurious wake-ups.
+    \item This handler is installed for all CPU exceptions (0-31), ensuring undefined behavior can't corrupt data.
+\end{itemize}
+
+\subsection{Data Integrity}
+
+\begin{lstlisting}[language=C, caption=Disk Write with Cache Flush]
+void disk_write_sector(uint32_t lba, const uint8_t *buffer) {
+    // ... write data ...
+    ata_wait_bsy();
+    outb(ATA_PRIMARY_IO + 7, 0xE7);  // CACHE FLUSH
+    ata_wait_bsy();
+    for (volatile int i = 0; i < 100000; i++); // Ensure commit
+}
+\end{lstlisting}
+
+\textbf{Explanation:} Data integrity through proper disk synchronization:
+\begin{itemize}
+    \item \texttt{0xE7}: The ATA CACHE FLUSH command forces write-back of all cached data to disk platters.
+    \item \texttt{ata\_wait\_bsy()}: Waits for the flush to complete before continuing.
+    \item The \texttt{volatile} loop provides an additional delay to ensure data is committed (paranoid safety measure).
+    \item Without cache flush, a power loss could result in corrupted files.
+\end{itemize}
+
+\newpage
+
+\section{Conclusion}
+
+
+JournalOS successfully demonstrates fundamental operating system concepts through a practical implementation:
+
+\begin{itemize}
+    \item \textbf{Hardware}: Direct port I/O, memory-mapped VGA, ATA disk access
+    \item \textbf{Memory}: Flat model with GDT segmentation
+    \item \textbf{Interrupts}: IDT-based exception handling, PIC management, 100Hz timer
+    \item \textbf{Processes}: PCB-based process management with state tracking
+    \item \textbf{Scheduling}: Preemptive round-robin with context switching
+    \item \textbf{File System}: Custom block-based JOSFS with directories
+    \item \textbf{Security}: Input validation, bounds checking, safe shutdown
+\end{itemize}
+
+The system boots successfully on x86 hardware via QEMU, provides a functional journaling interface, and demonstrates core OS principles in approximately 2,500 lines of C and assembly code.
+
+\newpage
+
+\section{Foundation: xv6 as a Base}
+
+JournalOS was built using \textbf{xv6} as its foundational reference and starting point. xv6 is a modern re-implementation of Unix Version 6, developed by MIT for educational purposes. It provides a clean, well-documented codebase that demonstrates fundamental operating system concepts in approximately 10,000 lines of code.
+
+\subsection{Why xv6?}
+
+xv6 was chosen as the foundation for JournalOS for several compelling reasons:
+
+\begin{itemize}
+    \item \textbf{Educational Focus}: Designed specifically for teaching OS concepts with clear, readable code
+    \item \textbf{Well-Documented}: Accompanied by comprehensive commentary explaining design decisions
+    \item \textbf{Modern x86 Support}: Runs on contemporary x86 hardware and QEMU emulation
+    \item \textbf{Minimalist Design}: Implements only essential OS features, making it easier to modify
+    \item \textbf{Proven Architecture}: Battle-tested through years of use in OS courses worldwide
+\end{itemize}
+
+\subsection{Modifications and Customizations}
+
+While xv6 provided the architectural foundation, JournalOS diverges significantly in its implementation and purpose. The system was extensively modified to create a specialized journaling environment:
+
+\begin{description}
+    \item[Simplified Architecture] Reduced from 10,000+ lines to ~2,500 lines by removing unnecessary Unix features.
+    
+    \item[Custom File System] Replaced xv6's log-structured file system with JOSFS, a simpler block-based filesystem optimized for sequential text storage
+    
+    \item[Specialized User Interface] Removed the Unix shell entirely and implemented a custom VGA-based journaling interface with mood tracking
+    
+    \item[Focused System Calls] Eliminated the full syscall interface in favor of a single-address-space model suitable for the journaling application
+    
+    \item[Educational Journaling App] Transformed from a general-purpose Unix-like OS into a specialized distraction-free journaling platform
+\end{description}
+
+\subsection{Conceptual Alignment with xv6}
+
+The following comparison table illustrates the similarities and key differences between JournalOS and xv6:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{WhatsApp Image 2025-12-04 at 3.28.22 PM.jpeg}
+    \caption{Detailed comparison of JournalOS and xv6 implementations, showing conceptual alignments and key architectural differences}
+    \label{fig:xv6_comparison}
+\end{figure}
+
+As shown in Figure~\ref{fig:xv6_comparison}, JournalOS maintains conceptual alignment with xv6 in core OS mechanisms (GDT, IDT, PIC, process states, context switching, round-robin scheduling) while diverging significantly in complexity, target use case, and system architecture. This demonstrates how a robust OS foundation can be adapted and simplified for specialized applications.
+
+\subsection{Learning Outcomes}
+
+Building JournalOS on top of xv6's foundation provided valuable insights into:
+
+\begin{itemize}
+    \item How to strip down a full OS to its essential components
+    \item The trade-offs between generality and specialization in OS design
+    \item Practical implementation of scheduling algorithms and interrupt handling
+    \item Low-level hardware interaction through port I/O and memory-mapped devices
+    \item File system design principles and persistent storage management
+\end{itemize}
+
+\newpage
+
+\section*{References}
+
+\begin{thebibliography}{99}
+
+\bibitem{xv6_book}
+Russ Cox, Frans Kaashoek, and Robert Morris,
+\textit{xv6: A Simple, Unix-like Teaching Operating System},
+MIT PDOS (Parallel and Distributed Operating Systems),
+\texttt{https://pdos.csail.mit.edu/6.828/2012/xv6.html},
+2012.
+
+\bibitem{xv6_source}
+MIT PDOS,
+\textit{xv6 Source Code Repository},
+\texttt{https://github.com/mit-pdos/xv6-public},
+accessed December 2025.
+
+\bibitem{osdev}
+OSDev Community,
+\textit{OSDev.org Wiki - Operating System Development},
+\texttt{https://wiki.osdev.org/},
+accessed December 2025.
+
+\bibitem{intel_manual}
+Intel Corporation,
+\textit{Intel 64 and IA-32 Architectures Software Developer's Manual},
+Volume 3: System Programming Guide,
+\texttt{https://www.intel.com/sdm},
+2024.
+
+\bibitem{ata_spec}
+INCITS Technical Committee T13,
+\textit{AT Attachment with Packet Interface - 7 (ATA/ATAPI-7)},
+ANSI INCITS 397-2005,
+2005.
+
+\bibitem{multiboot}
+Free Software Foundation,
+\textit{Multiboot Specification version 0.6.96},
+\texttt{https://www.gnu.org/software/grub/manual/multiboot/},
+2010.
+
+\bibitem{grub}
+Free Software Foundation,
+\textit{GNU GRUB - Grand Unified Bootloader},
+\texttt{https://www.gnu.org/software/grub/},
+accessed December 2025.
+
+\bibitem{osdev_gdt}
+OSDev Community,
+\textit{Global Descriptor Table},
+\texttt{https://wiki.osdev.org/GDT},
+accessed December 2025.
+
+\bibitem{osdev_idt}
+OSDev Community,
+\textit{Interrupt Descriptor Table},
+\texttt{https://wiki.osdev.org/IDT},
+accessed December 2025.
+
+\bibitem{osdev_pic}
+OSDev Community,
+\textit{8259 PIC - Programmable Interrupt Controller},
+\texttt{https://wiki.osdev.org/8259\_PIC},
+accessed December 2025.
+
+\bibitem{osdev_pit}
+OSDev Community,
+\textit{Programmable Interval Timer},
+\texttt{https://wiki.osdev.org/Programmable\_Interval\_Timer},
+accessed December 2025.
+
+\bibitem{osdev_vga}
+OSDev Community,
+\textit{VGA Hardware - Text Mode},
+\texttt{https://wiki.osdev.org/VGA\_Hardware},
+accessed December 2025.
+
+\bibitem{osdev_ata}
+OSDev Community,
+\textit{ATA PIO Mode},
+\texttt{https://wiki.osdev.org/ATA\_PIO\_Mode},
+accessed December 2025.
+
+\bibitem{osdev_rtc}
+OSDev Community,
+\textit{CMOS Real Time Clock},
+\texttt{https://wiki.osdev.org/CMOS},
+accessed December 2025.
+
+\bibitem{osdev_scheduling}
+OSDev Community,
+\textit{Scheduling Algorithms},
+\texttt{https://wiki.osdev.org/Scheduling\_Algorithms},
+accessed December 2025.
+
+\bibitem{tanenbaum}
+Andrew S. Tanenbaum and Herbert Bos,
+\textit{Modern Operating Systems},
+4th Edition,
+Pearson Education,
+2014.
+
+\bibitem{silberschatz}
+Abraham Silberschatz, Peter B. Galvin, and Greg Gagne,
+\textit{Operating System Concepts},
+10th Edition,
+Wiley,
+2018.
+
+\bibitem{gcc_inline_asm}
+GCC Development Team,
+\textit{Using the GNU Compiler Collection: Extended Asm},
+\texttt{https://gcc.gnu.org/onlinedocs/gcc/Extended-Asm.html},
+accessed December 2025.
+
+\bibitem{qemu}
+QEMU Development Team,
+\textit{QEMU - The Fast Processor Emulator},
+\texttt{https://www.qemu.org/},
+accessed December 2025.
+
+\bibitem{nasm}
+NASM Development Team,
+\textit{NASM - The Netwide Assembler},
+\texttt{https://www.nasm.us/},
+accessed December 2025.
+
+\end{thebibliography}
+
+\end{document}

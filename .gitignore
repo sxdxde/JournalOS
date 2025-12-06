@@ -1,0 +1,52 @@
+# JournalOS - Build and Runtime Artifacts
+
+# Build directory
+build/
+*.o
+*.elf
+
+# Generated OS files
+jos.iso
+disk.img
+
+# macOS system files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+generate_video_hash.py
+venv/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+.*.swp
+
+# QEMU
+qemu.log
+qemu-debug.log
+
+# Large video files (consider using Git LFS)
+*.mov
+*.mp4
+*.avi
+
+# Video hash output
+JournalOS_Demo_Video_Hash.txt
